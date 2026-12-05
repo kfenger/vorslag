@@ -126,6 +126,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     roomRef.current = r;
     setRoomState(r);
   }, []);
+  // a group lives only in this tab: ask before a reload or closing the tab drops you out of it
+  useEffect(() => {
+    if (!room) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      if (!roomRef.current || roomRef.current.current?.error) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [room]);
   const [appMode, setAppMode] = useState<AppMode>('fest');
   const [chips, setChips] = useState<Record<string, number>>({});
   const [dialog, setDialog] = useState<(ConfirmOpts & { resolve: (v: boolean) => void }) | null>(null);
