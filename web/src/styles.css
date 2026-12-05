@@ -6640,3 +6640,12 @@ textarea.text-field {
 .switch::before {
   inset: -7px -2px;
 }
+
+/* ---------- Light theme: readable text on the pale background (WCAG 4.5:1) ---------- */
+
+:root[data-theme='light'] .nav-btn {
+  color: color-mix(in srgb, var(--accent) 62%, #000);
+}
+:root[data-theme='light'] .btn-danger {
+  color: #c4001a;
+}
