@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, drawCard, fill, goBack, newDeck, newSession, resolveTruthOrDare, tier, type DrawCtx } from '../src/game/engine';
+import { advance, drawCard, fill, goBack, newDeck, newSession, resolveTruthOrDare, scaleSips, tier, type DrawCtx } from '../src/game/engine';
 import { seeded, roomCode, ROOM_CODE_RE } from '../src/game/random';
 import { PACKS } from '../src/i18n';
 import type { ContentPack } from '../src/content/types';
@@ -595,5 +595,15 @@ describe('casino tables', async () => {
     expect(M.validAction({ a: 'rspin' })).toBeNull(); // host-only moves can't come from phones
     expect(M.validAction({ a: 'pdeal' })).toBeNull();
     expect(M.validAction({ a: 'raise', to: 40 })).toEqual({ a: 'raise', to: 40 });
+  });
+});
+
+describe('penalty size', () => {
+  it('scales sips but never past 10 (unless the card itself says more)', () => {
+    expect(scaleSips(3, 1)).toBe(3);
+    expect(scaleSips(3, 2)).toBe(6);
+    expect(scaleSips(3, 3)).toBe(9);
+    expect(scaleSips(5, 3)).toBe(10);
+    expect(scaleSips(12, 2)).toBe(12);
   });
 });
