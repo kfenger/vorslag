@@ -32,8 +32,17 @@ export function Players() {
   };
 
   const add = () => {
-    const n = cleanName(name);
+    let n = cleanName(name);
     if (!n || players.length >= MAX_PLAYERS) return;
+    // two people with the same name: number the new one (Ola, Ola 2) so turns and drinks are clear
+    const taken = new Set(players.map((p) => p.name.toLocaleLowerCase()));
+    if (taken.has(n.toLocaleLowerCase())) {
+      const base = n;
+      for (let i = 2; taken.has(n.toLocaleLowerCase()); i++) {
+        const tag = ` ${i}`;
+        n = cleanName(Array.from(base).slice(0, MAX_NAME - tag.length).join('') + tag);
+      }
+    }
     const used = new Set(players.map((p) => p.color));
     const color = PLAYER_COLORS.findIndex((_, i) => !used.has(i));
     setPlayers([...players, { id: uid(), name: n, color: color === -1 ? players.length % PLAYER_COLORS.length : color }]);
