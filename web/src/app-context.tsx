@@ -265,6 +265,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let moved = false;
     let sx = 0;
     let sy = 0;
+    // a mostly-up/down drag from the edge is a scroll, not a swipe back: we scroll for it
+    let scroller: Element | null = null;
+    let lastY = 0;
+    const scrollerOf = (el: Element | null): Element | null => {
+      for (let e = el; e && e !== document.body; e = e.parentElement) {
+        const o = getComputedStyle(e).overflowY;
+        if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight) return e;
+      }
+      return document.scrollingElement;
+    };
     const hide = () => {
       on = false;
       ind.style.opacity = '0';
@@ -277,6 +287,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       moved = false;
       sx = t.clientX;
       sy = t.clientY;
+      scroller = null;
+      lastY = t.clientY;
       e.preventDefault(); // keep Safari's own swipe-back out of the way
     };
     const move = (e: TouchEvent) => {
@@ -285,6 +297,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const dx = t.clientX - sx;
       if (Math.abs(dx) > 6 || Math.abs(t.clientY - sy) > 6) moved = true;
       e.preventDefault();
+      if (!scroller && Math.abs(t.clientY - sy) > 10 && Math.abs(t.clientY - sy) > Math.abs(dx)) {
+        scroller = scrollerOf(document.elementFromPoint(sx, sy));
+        ind.style.opacity = '0';
+        ind.classList.remove('ready');
+      }
+      if (scroller) {
+        scroller.scrollBy(0, lastY - t.clientY);
+        lastY = t.clientY;
+        return;
+      }
+      lastY = t.clientY;
       const p = Math.max(0, Math.min(1, dx / GO));
       ind.style.opacity = String(p);
       ind.style.transform = `translate(${Math.min(dx, GO) * 0.6 - 10}px, ${t.clientY - 22}px)`;
@@ -303,7 +326,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         else el?.click();
         return;
       }
-      if (dx < GO || dy > dx) return;
+      if (scroller || dx < GO || dy > dx) return;
       if (interceptBack()) return;
       const s = stackRef.current;
       // in a group nothing below the lobby can be reached (the lobby itself asks to leave)
