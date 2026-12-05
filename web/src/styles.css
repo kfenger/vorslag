@@ -6622,3 +6622,21 @@ textarea.text-field {
     mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
   }
 }
+
+/* ---------- Bigger touch areas (44px+) without changing how the buttons look ---------- */
+
+.icon-btn,
+.chip-btn {
+  position: relative;
+}
+.icon-btn::before,
+.chip-btn::before,
+.tile-info::before,
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.switch::before {
+  inset: -7px -2px;
+}
