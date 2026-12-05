@@ -10,6 +10,10 @@ describe('sanitize', () => {
     expect(cleanText({ evil: true }, 20)).toBe('');
     expect(cleanText('<img src=x onerror=alert(1)>', 200)).toBe('<img src=x onerror=alert(1)>'); // rendered as text by React, never as HTML
   });
+  it('keeps joined emoji (zero-width joiner) but drops zero-width spaces', () => {
+    expect(cleanText('Kari 👨\u200D👩\u200D👧', 20)).toBe('Kari 👨\u200D👩\u200D👧');
+    expect(cleanText('Ka\u200Bri', 20)).toBe('Ka ri');
+  });
 });
 
 describe('signing', () => {

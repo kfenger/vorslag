@@ -1,6 +1,7 @@
 /** Input hygiene shared by local storage and the online protocol. */
 
-const CONTROL = /[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩]/g;
+// controls, zero-width space and bidi marks/overrides; U+200C/U+200D stay so emoji like 👨‍👩‍👧 and 🏳️‍🌈 keep working
+const CONTROL = /[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
 
 /** Trim, strip control / bidi-override characters, collapse whitespace, cap length. */
 export function cleanText(input: unknown, max: number): string {
