@@ -60,7 +60,7 @@ const en = {
   },
   age: {
     title: 'Before we pour…',
-    body: 'Vorstid contains drinking games for adults of legal drinking age. Play responsibly, drink water, and never drink and drive. Every game also works without alcohol.',
+    body: 'Vorstid contains drinking games for adults of legal drinking age. Play responsibly, drink water, and never drink and drive. You can always play with water or soft drinks instead.',
     confirm: "I'm of legal drinking age",
   },
   home: {
@@ -744,7 +744,7 @@ const no: Strings = {
   },
   age: {
     title: 'Før vi skjenker…',
-    body: 'Vorstid inneholder drikkeleker for voksne over lovlig alder. Drikk ansvarlig, drikk vann, og kjør aldri i påvirket tilstand. Alle spillene fungerer også uten alkohol.',
+    body: 'Vorstid inneholder drikkeleker for voksne over lovlig alder. Drikk ansvarlig, drikk vann, og kjør aldri i påvirket tilstand. Du kan alltid spille med vann eller brus i glasset i stedet.',
     confirm: 'Jeg er over lovlig alder',
   },
   home: {
