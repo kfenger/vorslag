@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { Player } from '../game/types';
 import { useApp } from '../app-context';
 import { PLAYER_COLORS } from '../game/modes';
 import { cryptoRng, shuffle, uid } from '../game/random';
@@ -11,6 +12,24 @@ export function Players() {
   const { t, players, setPlayers, route, replace, confirm } = useApp();
   const [name, setName] = useState('');
   const then = route.name === 'players' ? route.then : undefined;
+  // the last player removed, for a few seconds: one tap puts them back where they were
+  const [removed, setRemoved] = useState<{ p: Player; at: number } | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(undoTimer.current), []);
+  const remove = (p: Player) => {
+    setPlayers(players.filter((x) => x.id !== p.id));
+    setRemoved({ p, at: players.indexOf(p) });
+    clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setRemoved(null), 5000);
+  };
+  const undo = () => {
+    if (!removed || players.length >= MAX_PLAYERS || players.some((x) => x.id === removed.p.id)) return setRemoved(null);
+    const next = players.slice();
+    next.splice(Math.min(removed.at, next.length), 0, removed.p);
+    setPlayers(next);
+    setRemoved(null);
+    clearTimeout(undoTimer.current);
+  };
 
   const add = () => {
     const n = cleanName(name);
@@ -68,7 +87,7 @@ export function Players() {
               <div className="cell" key={p.id}>
                 <Avatar name={p.name} color={p.color} />
                 <span className="cell-main cell-title">{p.name}</span>
-                <button className="delete-btn" onClick={() => setPlayers(players.filter((x) => x.id !== p.id))} aria-label={`${t.common.remove} ${p.name}`}>
+                <button className="delete-btn" onClick={() => remove(p)} aria-label={`${t.common.remove} ${p.name}`}>
                   <Trash width={20} height={20} />
                 </button>
               </div>
@@ -79,6 +98,14 @@ export function Players() {
       <p className="footnote">
         {players.length}/{MAX_PLAYERS}
       </p>
+      {removed && (
+        <div className="toast undo-toast" role="status">
+          <span>{t.players.removed(removed.p.name)}</span>
+          <button className="undo-btn" onClick={undo}>
+            {t.players.undo}
+          </button>
+        </div>
+      )}
 
       <div className="spacer" />
       <div className="stack" style={{ marginTop: 24 }}>

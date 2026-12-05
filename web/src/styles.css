@@ -6649,3 +6649,29 @@ textarea.text-field {
 :root[data-theme='light'] .btn-danger {
   color: #c4001a;
 }
+
+/* ---------- Undo after removing a player ---------- */
+
+.undo-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 18px;
+  top: auto;
+  bottom: calc(var(--safe-bottom, 0px) + 24px);
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--separator);
+}
+.undo-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.undo-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  background: var(--fill);
+  color: var(--text);
+}

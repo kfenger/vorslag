@@ -102,6 +102,8 @@ const en = {
     min: (n: number) => `This game needs at least ${n} players.`,
     clear: 'Remove all',
     shuffle: 'Shuffle order',
+    removed: (name: string) => `${name} removed`,
+    undo: 'Undo',
   },
   setup: {
     intensity: 'Intensity',
@@ -782,6 +784,8 @@ const no: Strings = {
     min: (n: number) => `Dette spillet trenger minst ${n} spillere.`,
     clear: 'Fjern alle',
     shuffle: 'Stokk rekkefølgen',
+    removed: (name: string) => `${name} er fjernet`,
+    undo: 'Angre',
   },
   setup: {
     intensity: 'Nivå',
