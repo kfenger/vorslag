@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useApp } from './app-context';
 import { Home, StartScreen } from './screens/Home';
 import { Players } from './screens/Players';
@@ -6,8 +6,10 @@ import { Setup } from './screens/Setup';
 import { CardGame } from './screens/CardGame';
 import { BombGame, SpinGame } from './screens/SpecialGames';
 import { AgeGate, CustomCards, SettingsScreen } from './screens/Misc';
-import { OnlineStart, RoomScreen } from './screens/Online';
-import { LocalTable } from './screens/TableGames';
+// table games and the group screens load on first use (the service worker still stores them for offline)
+const OnlineStart = lazy(() => import('./screens/Online').then((m) => ({ default: m.OnlineStart })));
+const RoomScreen = lazy(() => import('./screens/Online').then((m) => ({ default: m.RoomScreen })));
+const LocalTable = lazy(() => import('./screens/TableGames').then((m) => ({ default: m.LocalTable })));
 import { MINI_OF } from './game/minigames';
 import { Classics } from './screens/Misc';
 
@@ -75,7 +77,7 @@ export function App() {
       <RoomFollower />
       {theme === 'jul' && <Snow />}
       {theme === 'casino' && <div className="casino-suits" aria-hidden="true" />}
-      {screen}
+      <Suspense fallback={<main className="screen" />}>{screen}</Suspense>
     </div>
   );
 }
