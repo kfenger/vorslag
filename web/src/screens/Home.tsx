@@ -7,6 +7,7 @@ import { Gear, RoomIcon, Users } from '../ui/icons';
 import { RulesSheet } from '../ui/RulesSheet';
 import type { ModeId } from '../game/types';
 import { sfx } from '../feedback';
+import { MINI_OF } from '../game/minigames';
 
 export function Home() {
   const { t, push, players, session, room, setRoom, back, appMode, confirm } = useApp();
@@ -33,7 +34,9 @@ export function Home() {
   };
   const [rulesFor, setRulesFor] = useState<ModeId | null>(null);
 
-  const resumable = session && session.history.length > 0 && modeMeta(session.mode).app === appMode;
+  // card games need a card drawn; table games (Bus, Dice …) save their own table state
+  const tableGame = !!session && !!MINI_OF[session.mode];
+  const resumable = session && (session.history.length > 0 || tableGame) && modeMeta(session.mode).app === appMode;
 
   return (
     <main className="screen home-screen">
@@ -76,7 +79,7 @@ export function Home() {
           </span>
           <span style={{ flex: 1 }}>
             <b>{t.home.resume}</b>
-            <span>{t.home.resumeSub(t.modes[session.mode].name, session.pos + 1)}</span>
+            <span>{tableGame ? t.modes[session.mode].name : t.home.resumeSub(t.modes[session.mode].name, session.pos + 1)}</span>
           </span>
           <span aria-hidden="true">›</span>
         </button>

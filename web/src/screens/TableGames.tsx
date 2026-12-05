@@ -7,6 +7,7 @@ import {
 } from '../game/minigames';
 import { PACKS } from '../i18n';
 import type { Player } from '../game/types';
+import { loadTable, saveTable } from '../store';
 import { Avatar } from '../ui/kit';
 import { boardAnimMs } from '../game/board';
 import { BoardView } from './BoardGame';
@@ -1108,8 +1109,17 @@ export function LocalTable({ kind }: { kind: MiniKind }) {
   const { t, players: real, session, setSession, settings, chips, setChips } = useApp();
   const casinoGame = session ? casinoGameOf(session.mode) : undefined;
   const players = useMemo(() => (real.length ? real : [{ id: 'you', name: t.common.you, color: 0 }]), [real, t.common.you]);
-  const [st, setSt] = useState<MiniState>(() => initMini(kind, players, undefined, { ...miniOptions(settings), chips, casinoGame }));
+  // a refresh (or the phone killing the tab) picks up the same table where it was
+  const startedAt = session?.startedAt;
+  const [st, setSt] = useState<MiniState>(
+    () => (startedAt !== undefined && loadTable(startedAt, kind)) || initMini(kind, players, undefined, { ...miniOptions(settings), chips, casinoGame }),
+  );
   const ref = useRef(st);
+  useEffect(() => {
+    // not mid-song in Opus: the music can't pick up where it was, so keep the last save before it started
+    if (startedAt === undefined || (st.pub.kind === 'opus' && st.pub.phase === 'playing')) return;
+    saveTable(startedAt, kind, st);
+  }, [st, startedAt, kind]);
   const sessionRef = useRef(session);
   sessionRef.current = session;
   const [alert, setAlert] = useState<DrinkItem[] | null>(null);

@@ -2,6 +2,8 @@ import type { Card, ModeId, Player, Session, Settings } from './game/types';
 import { MODES, PLAYER_COLORS } from './game/modes';
 import { MAX_CUSTOM, MAX_PLAYERS, cleanCard, cleanName } from './sanitize';
 import { detectLang } from './i18n';
+import { MINI_OF, validMiniPub, type MiniKind, type MiniPriv, type MiniState } from './game/minigames';
+import { RANKS, SUITS, type PlayingCard } from './game/engine';
 
 /**
  * Everything is stored only in this browser's localStorage. Every read is
@@ -16,6 +18,7 @@ const KEYS = {
   session: 'pp.v2.session',
   age: 'pp.v2.age',
   name: 'pp.v2.onlineName',
+  table: 'pp.v2.table',
 } as const;
 
 function read(key: string): unknown {
@@ -158,8 +161,9 @@ export function loadSession(): Session | null {
   if (!isObj(v) || v.v !== 1) return null;
   if (typeof v.mode !== 'string' || !MODES.some((m) => m.id === v.mode)) return null;
   const history = Array.isArray(v.history) ? v.history.map(validCard).filter((c): c is Card => !!c).slice(-60) : [];
-  if (!history.length) return null;
-  const pos = typeof v.pos === 'number' ? Math.min(Math.max(0, Math.floor(v.pos)), history.length - 1) : history.length - 1;
+  // table games (Bus, Dice, Kings …) keep no card history; their state is saved separately
+  if (!history.length && !MINI_OF[v.mode as ModeId]) return null;
+  const pos = !history.length ? -1 : typeof v.pos === 'number' ? Math.min(Math.max(0, Math.floor(v.pos)), history.length - 1) : history.length - 1;
   const deck = isObj(v.deck) ? v.deck : {};
   const bags: Record<string, number[]> = {};
   if (isObj(deck.bags)) {
@@ -188,7 +192,68 @@ export function loadSession(): Session | null {
     startedAt: typeof v.startedAt === 'number' ? v.startedAt : Date.now(),
   };
 }
-export const saveSession = (s: Session | null) => write(KEYS.session, s);
+export const saveSession = (s: Session | null) => {
+  write(KEYS.session, s);
+  if (!s) write(KEYS.table, null);
+};
+
+/* ---------- one-phone table games: survive a refresh or the phone killing the tab ---------- */
+
+const validPlayingCard = (c: unknown): PlayingCard | null =>
+  isObj(c) && (RANKS as readonly unknown[]).includes(c.rank) && (SUITS as readonly unknown[]).includes(c.suit) ? { rank: c.rank as PlayingCard['rank'], suit: c.suit as PlayingCard['suit'] } : null;
+const validCards = (v: unknown, max = 104): PlayingCard[] | null => {
+  if (!Array.isArray(v) || v.length > max) return null;
+  const out = v.map(validPlayingCard);
+  return out.every((c): c is PlayingCard => !!c) ? out : null;
+};
+
+function validMiniPriv(v: unknown): MiniPriv | null {
+  if (!isObj(v)) return null;
+  const deck = validCards(v.deck);
+  if (!deck) return null;
+  const priv: MiniPriv = { deck };
+  if (v.hidden !== undefined) {
+    if (!Array.isArray(v.hidden) || v.hidden.length > 64) return null;
+    const rows = v.hidden.map((r) => validCards(r));
+    if (!rows.every((r): r is PlayingCard[] => !!r)) return null;
+    priv.hidden = rows;
+  }
+  if (v.slots !== undefined) {
+    const slots = validCards(v.slots);
+    if (!slots) return null;
+    priv.slots = slots;
+  }
+  if (v.hole !== undefined) {
+    if (v.hole === null) priv.hole = null;
+    else {
+      const hole = validPlayingCard(v.hole);
+      if (!hole) return null;
+      priv.hole = hole;
+    }
+  }
+  if (v.holes !== undefined) {
+    if (!isObj(v.holes)) return null;
+    const holes: Record<string, PlayingCard[]> = {};
+    for (const [k, arr] of Object.entries(v.holes).slice(0, 64)) {
+      const cards = validCards(arr, 8);
+      if (!cards) return null;
+      holes[k.slice(0, 64)] = cards;
+    }
+    priv.holes = holes;
+  }
+  return priv;
+}
+
+/** The saved one-phone table for this session (same start time and game), or null. */
+export function loadTable(startedAt: number, kind: MiniKind): MiniState | null {
+  const v = read(KEYS.table);
+  if (!isObj(v) || v.startedAt !== startedAt || v.kind !== kind || !isObj(v.st)) return null;
+  const pub = validMiniPub(v.st.pub);
+  const priv = validMiniPriv(v.st.priv);
+  if (!pub || !priv || pub.kind !== kind) return null;
+  return { pub, priv };
+}
+export const saveTable = (startedAt: number, kind: MiniKind, st: MiniState) => write(KEYS.table, { startedAt, kind, st });
 
 export function clearAll() {
   for (const k of Object.values(KEYS)) write(k, null);
