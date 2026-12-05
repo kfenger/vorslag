@@ -53,7 +53,7 @@ function precacheList(): Plugin {
 }
 
 // `base: './'` keeps every asset path relative, so the same build works on
-// GitHub Pages (https://<user>.github.io/pass-pour/) and on a custom domain.
+// any path or domain (local preview, vorstid.no).
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {

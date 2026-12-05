@@ -138,7 +138,7 @@ players are connected.
 | What | Where |
 | --- | --- |
 | **Production** | Cloudflare Workers (static assets), worker `pass-pour` → **vorstid.no** and **www.vorstid.no** (also `pass-pour.kfenger.workers.dev`) |
-| **Test site** | GitHub Pages — `https://kfenger.github.io/vorstid/` |
+| **Checks** | GitHub Actions runs the tests and a production build on every push (no second copy of the site) |
 | **Domain** | `vorstid.no` and the old `vorslag.no`, both bought at Webhuset, DNS on Cloudflare (nameservers `magnolia` / `randy.ns.cloudflare.com`) |
 | **Online rooms** | Supabase project `cuzoomohtgxskfzuimot` (Realtime broadcast only, no tables) |
 
@@ -171,13 +171,13 @@ players are connected.
 - The domain has HTTPS certificates for `vorstid.no` / `*.vorstid.no` (and the same for vorslag.no), and
   **Always Use HTTPS** is on.
 
-### GitHub Pages (test site)
+### GitHub Actions (checks only)
 
-`.github/workflows/deploy-web.yml` runs the tests, builds `web/` and publishes
-it to GitHub Pages on every push to `main` **and** to the work branch
-`claude/drinking-game-modernize-i99num`, so new changes can be tried on the
-test site before they go to production. All asset paths are relative
-(`base: './'`), so the same build works on any path or domain.
+`.github/workflows/deploy-web.yml` runs the tests and a production build on every
+push to `main` and to the work branch. It no longer publishes to GitHub Pages:
+that copy ignored the security headers in `web/public/_headers` (it could be
+framed) and went live straight from the work branch. vorstid.no is the only site.
+To try a change before it goes live, run `npm run build && npx vite preview` in `web/`.
 
 ### Supabase
 
@@ -199,7 +199,7 @@ test site before they go to production. All asset paths are relative
 | Branch | Purpose |
 | --- | --- |
 | `main` | Production — what runs on vorstid.no. |
-| `claude/drinking-game-modernize-i99num` | Work branch — changes land here first and show up on the GitHub Pages test site. |
+| `claude/drinking-game-modernize-i99num` | Work branch — changes land here first (tests run on every push). |
 | `mvp-v1` | The first version (MVP): the original "Pass & Pour" Expo / React Native app made with Rork (the `expo/` folder, removed from `main`). **Must never be deleted.** |
 | `version/v2`, `version/v3`, … | A backup of `main` taken right before each merge. |
 | `version/vorslag` | The last version under the old name **Vorslag**, kept before the rename to Vorstid. |
@@ -254,7 +254,7 @@ number of sips that follows the 1x/2x/3x setting.
 ## Repository layout
 
 ```
-.github/workflows/   GitHub Pages deploy + Supabase keep-alive
+.github/workflows/   tests + build check, Supabase keep-alive
 web/                 the Vorstid web app (everything live comes from here)
   src/content/       card text, rules texts (Norsk + English)
   src/game/          game engine (pure and unit-tested), modes, randomness

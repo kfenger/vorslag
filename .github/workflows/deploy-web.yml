@@ -1,4 +1,8 @@
-name: Deploy web app to GitHub Pages
+# The live site is vorstid.no (Cloudflare Workers Builds deploys main).
+# This workflow only checks every push: tests and a production build.
+# It no longer publishes a second copy to GitHub Pages, which ignored the
+# security headers in public/_headers and went live from unreviewed branches.
+name: Test web app
 
 on:
   push:
@@ -8,11 +12,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,17 +40,3 @@ jobs:
           # The anon key is a public, browser-side key by design.
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://cuzoomohtgxskfzuimot.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1em9vbW9odGd4c2tmenVpbW90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU5Nzk0NzgsImV4cCI6MjA4MTU1NTQ3OH0.ukblP_fy7uCj5k3gBaxLoPqGXIOnCR17mrRWcp3zTfs' }}
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: web/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

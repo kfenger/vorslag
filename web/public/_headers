@@ -1,4 +1,4 @@
-# Cloudflare Pages headers (GitHub Pages ignores this file).
+# Cloudflare static-assets headers (vorstid.no).
 # The Content-Security-Policy is already inside index.html (added at build time).
 
 /*
