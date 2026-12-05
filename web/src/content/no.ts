@@ -256,7 +256,6 @@ export const no: Omit<ContentPack, 'who'> = {
       "gjenoppleve din verste date | ditt flaueste øyeblikk",
       "bare date folk som er høyere enn deg | lavere enn deg",
       "at foreldrene dine leser dagboka di | at eksen leser den",
-      "drikke en shot chilisaus | en shot sitronsaft",
     ],
     3: [
       "kysse personen til venstre | personen til høyre",
@@ -269,6 +268,7 @@ export const no: Omit<ContentPack, 'who'> = {
       "date noen i dette rommet | aldri date igjen",
       "ha en kjæreste som er for klengete | for distansert",
       "kysse en fremmed nå | sende melding til eksen nå",
+      "drikke en shot chilisaus | en shot sitronsaft",
     ],
   },
 
@@ -364,7 +364,6 @@ export const no: Omit<ContentPack, 'who'> = {
       "Ta en shot — eller la {p2} velge hva du drikker resten av runden.",
       "Twerk i 10 sekunder.",
       "Gi {p2} en skuldermassasje i 30 sekunder.",
-      "La {p2} bla i kamerarullen din i 20 sekunder.",
       "Les opp den siste DM-en du sendte.",
       "Imiter noen i rommet til de andre gjetter hvem.",
       "Ta en shot eller fortell den flaueste fyllehistorien din.",
@@ -391,6 +390,7 @@ export const no: Omit<ContentPack, 'who'> = {
       "La {p2} velge noen du skal sende \"tenker på deg 😉\" til.",
       "Sitt på fanget til {p2} frem til din neste tur.",
       "Ta en shot fra glasset til {p2} uten å bruke hendene (eller ta {n3}).",
+      "La {p2} bla i kamerarullen din i 20 sekunder.",
     ],
   },
 

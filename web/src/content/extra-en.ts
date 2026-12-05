@@ -176,11 +176,11 @@ export const drinkDaresEn: Tiered = {
   2: [
     "Let {p2} choose what you drink your next sip from.",
     "Finish your drink or show the group your last 5 photos.",
-    "Take a shot — or let the group send one message from your phone.",
     "Take {n2} from {p2}'s glass.",
   ],
   3: [
     "Take a body shot from {p2} (salt and lime optional) — or take two shots.",
     "Take a shot with arms linked with {p2}.",
+    "Take a shot — or let the group send one message from your phone.",
   ],
 };

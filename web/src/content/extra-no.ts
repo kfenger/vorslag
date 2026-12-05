@@ -175,11 +175,11 @@ export const drinkDaresNo: Tiered = {
   2: [
     "La {p2} velge hva du skal drikke neste slurk av.",
     "Tøm glasset eller vis gruppa de 5 siste bildene dine.",
-    "Ta en shot — eller la gruppa sende én melding fra mobilen din.",
     "Ta {n2} fra glasset til {p2}.",
   ],
   3: [
     "Ta en body shot fra {p2} (salt og lime valgfritt) — eller ta to shots.",
     "Ta en shot med armene i kors med {p2}.",
+    "Ta en shot — eller la gruppa sende én melding fra mobilen din.",
   ],
 };

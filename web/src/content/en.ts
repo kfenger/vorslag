@@ -256,7 +256,6 @@ export const en: Omit<ContentPack, 'who'> = {
       "relive your worst date | your most embarrassing moment",
       "only date people taller than you | shorter than you",
       "have your parents read your diary | your ex read it",
-      "drink a shot of hot sauce | a shot of lemon juice",
     ],
     3: [
       "kiss the person on your left | the person on your right",
@@ -269,6 +268,7 @@ export const en: Omit<ContentPack, 'who'> = {
       "date someone in this room | never date again",
       "have a partner who's too clingy | too distant",
       "kiss a stranger now | text your ex now",
+      "drink a shot of hot sauce | a shot of lemon juice",
     ],
   },
 
@@ -364,7 +364,6 @@ export const en: Omit<ContentPack, 'who'> = {
       "Take a shot — or let {p2} choose what you drink for the rest of the round.",
       "Do your best twerk for 10 seconds.",
       "Give {p2} a 30-second shoulder massage.",
-      "Let {p2} go through your camera roll for 20 seconds.",
       "Read the last DM you sent out loud.",
       "Imitate someone in the room until the others guess who.",
       "Take a shot or tell your most embarrassing drunk story.",
@@ -391,6 +390,7 @@ export const en: Omit<ContentPack, 'who'> = {
       "Let {p2} choose someone for you to text \"thinking about you 😉\".",
       "Sit on {p2}'s lap until your next turn.",
       "Take a sip from {p2}'s glass without using your hands (or take {n3}).",
+      "Let {p2} go through your camera roll for 20 seconds.",
     ],
   },
 
