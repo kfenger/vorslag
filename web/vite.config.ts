@@ -37,13 +37,28 @@ function csp(supabaseUrl: string | undefined): Plugin {
   };
 }
 
+/**
+ * Writes precache.json: every built JS/CSS file and the Latin font, so the service
+ * worker can store the whole app on the first visit (offline works right away).
+ */
+function precacheList(): Plugin {
+  return {
+    name: 'pp-precache',
+    apply: 'build',
+    generateBundle(_opts, bundle) {
+      const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f) || /inter-latin-wght.*\.woff2$/.test(f)).sort();
+      this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify(files) });
+    },
+  };
+}
+
 // `base: './'` keeps every asset path relative, so the same build works on
 // GitHub Pages (https://<user>.github.io/pass-pour/) and on a custom domain.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
     base: './',
-    plugins: [react(), csp(env.VITE_SUPABASE_URL)],
+    plugins: [react(), csp(env.VITE_SUPABASE_URL), precacheList()],
     define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     build: { target: 'es2020', sourcemap: false },
   };

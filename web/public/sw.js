@@ -5,8 +5,37 @@
 const CACHE = 'vorstid-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './logo.svg', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
+/** The built JS/CSS (hashed names) listed in precache.json: stored up front so the app
+ * also opens offline after the very first visit. Missing files are fetched; a failure is harmless. */
+let precached = null;
+function precacheAssets() {
+  if (precached) return precached;
+  precached = fetch('./precache.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : []))
+    .then(async (files) => {
+      const c = await caches.open(CACHE);
+      for (const f of Array.isArray(files) ? files : []) {
+        if (typeof f !== 'string' || !/^[\w./-]+$/.test(f)) continue;
+        const url = new URL('./' + f, self.registration.scope).href;
+        if (!(await c.match(url, { ignoreVary: true }))) await c.add(url).catch(() => undefined);
+      }
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      // allow a later check (a new version may have new files)
+      setTimeout(() => (precached = null), 60_000);
+    });
+  return precached;
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(SHELL))
+      .then(precacheAssets)
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -31,7 +60,11 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          if (res.ok) caches.open(CACHE).then((c) => c.put('./index.html', copy));
+          if (res.ok) {
+            caches.open(CACHE).then((c) => c.put('./index.html', copy));
+            // a new version may have new files: store them too
+            event.waitUntil(precacheAssets());
+          }
           return res;
         })
         .catch(() => caches.match('./index.html')),
@@ -40,7 +73,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then((hit) => {
+    // ignoreVary: files stored up front (no Origin header) must also serve module requests
+    caches.match(req, { ignoreVary: true }).then((hit) => {
       const network = fetch(req)
         .then((res) => {
           if (res.ok && res.type === 'basic') {
