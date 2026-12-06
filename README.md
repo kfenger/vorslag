@@ -170,6 +170,10 @@ players are connected.
   vorstid.no, so old links and QR codes still work.
 - The domain has HTTPS certificates for `vorstid.no` / `*.vorstid.no` (and the same for vorslag.no), and
   **Always Use HTTPS** is on.
+- **HSTS** is on (6 months, no subdomains, no preload) and the minimum TLS version is **1.2**
+  (SSL/TLS → Edge Certificates).
+- **Bot Fight Mode** stays on. It needs its JavaScript detections, which add an inline script,
+  so the CSP keeps `'unsafe-inline'` in `script-src` (see `web/vite.config.ts`).
 
 ### GitHub Actions (checks only)
 
