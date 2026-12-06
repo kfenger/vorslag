@@ -13,12 +13,12 @@ function csp(supabaseUrl: string | undefined): Plugin {
   }
   const policy = [
     "default-src 'self'",
-    // YouTube player for the real "Opus" song
     // 'unsafe-inline': Cloudflare Bot Fight Mode adds a small inline bot-detection script to each page
-    "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com https://static.cloudflareinsights.com",
-    "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+    "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+    // only same-origin frames (Cloudflare's hidden bot-check frame); no third-party embeds
+    "frame-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://i.ytimg.com",
+    "img-src 'self' data: blob:",
     "font-src 'self' data:",
     // Cloudflare Web Analytics
     `connect-src 'self'${realtime} https://cloudflareinsights.com`,
