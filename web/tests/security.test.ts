@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cleanText } from '../src/sanitize';
-import { validState } from '../src/online/room';
+import { RoomSession, validState } from '../src/online/room';
 import { createDh, createIdentity, fingerprint, open, seal, sharedKey, sign, verify } from '../src/online/signing';
 
 describe('sanitize', () => {
@@ -74,5 +74,17 @@ describe('private messages', () => {
     expect(await open(await sharedKey(alice, host.publicJwk), box, 'ROOM:alice')).toEqual({ tip: 'TROLL up' });
     expect(await open(await sharedKey(eve, host.publicJwk), box, 'ROOM:alice')).toBeNull(); // someone else
     expect(await open(await sharedKey(alice, host.publicJwk), box, 'ROOM:eve')).toBeNull(); // replayed to another player
+  });
+});
+
+describe('room flood limits', () => {
+  it('drops incoming messages past the room-wide cap, whatever sender id they claim', () => {
+    const transport = { open: async () => undefined, send: () => undefined, close: () => undefined };
+    const room = new RoomSession({ code: 'ABCDEF', me: { id: '1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b', name: 'H', color: 0 }, role: 'host', transport });
+    const admit = (room as unknown as { admit: () => boolean }).admit.bind(room);
+    let ok = 0;
+    for (let i = 0; i < 1000; i++) if (admit()) ok++;
+    expect(ok).toBe(400);
+    room.leave();
   });
 });

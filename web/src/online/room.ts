@@ -21,6 +21,8 @@ const HOST_SLOW_MS = 35000;
 const HOST_GONE_MS = 300000; // the host leaving on purpose sends "closed" right away
 const JOIN_TIMEOUT_MS = 9000;
 const MAX_SKEW_MS = 10 * 60 * 1000;
+/** incoming messages per 5 s for the whole room (all senders together) */
+const MAX_IN_PER_5S = 400;
 
 export type Member = Player;
 
@@ -242,6 +244,8 @@ export class RoomSession {
     await this.transport.open(
       this.code,
       (env) => {
+        // checked before queueing, so a flood can't pile up work or memory
+        if (!this.admit()) return;
         this.queue = this.queue.then(() => this.receive(env)).catch(() => undefined);
       },
       (s) => {
@@ -339,8 +343,22 @@ export class RoomSession {
     return this.outQ;
   }
 
+  /**
+   * Room-wide cap on incoming messages (per 5 s). The per-sender cap below keys on an id
+   * that is only checked after the signature, so a flooder could dodge it by changing ids;
+   * this one can't be dodged. A full room at its busiest stays far below it.
+   */
+  private inWindow = { n: 0, at: 0 };
+  private admit(): boolean {
+    const now = Date.now();
+    if (now - this.inWindow.at > 5000) this.inWindow = { n: 0, at: now };
+    return ++this.inWindow.n <= MAX_IN_PER_5S;
+  }
+
   private allow(from: string): boolean {
     const now = Date.now();
+    // forget senders that have been quiet for a while, so the table can't grow without end
+    if (this.rate.size > 64) for (const [k, v] of this.rate) if (now - v.at > 5000) this.rate.delete(k);
     const r = this.rate.get(from);
     if (!r || now - r.at > 5000) {
       this.rate.set(from, { n: 1, at: now });
