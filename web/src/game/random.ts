@@ -49,6 +49,14 @@ export function roomCode(len = 6): string {
   return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
 }
 
+/**
+ * True for an id made by uid(): a UUID or 16 room-code letters. Ids from other phones must
+ * look like this, so nobody can join as "host" (the host-override id in table games) or as
+ * "__proto__" / "constructor" (which plain-object lookups such as votes[id] would misread).
+ */
+export const isUid = (v: unknown): v is string =>
+  typeof v === 'string' && /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-HJ-NP-Z2-9]{16})$/.test(v);
+
 export function uid(): string {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return roomCode(16);

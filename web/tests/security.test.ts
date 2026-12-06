@@ -31,11 +31,12 @@ describe('signing', () => {
 });
 
 describe('room state validation', () => {
+  const H = '1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b';
   const good = async () => ({
-    v: 1, seq: 3, code: 'ABCDEF', hostId: 'h', hostKey: (await createIdentity()).publicJwk,
+    v: 1, seq: 3, code: 'ABCDEF', hostId: H, hostKey: (await createIdentity()).publicJwk,
     phase: 'playing', locked: false, mode: 'mix', level: 2, drink: 'sips', lang: 'en',
-    players: [{ id: 'h', name: 'Host', color: 1 }], card: { kind: 'challenge', text: 'hi' }, cardNo: 1,
-    turnId: null, votes: {}, revealed: false, scores: { h: 2 }, customCount: 0, rules: [],
+    players: [{ id: H, name: 'Host', color: 1 }], card: { kind: 'challenge', text: 'hi' }, cardNo: 1,
+    turnId: null, votes: {}, revealed: false, scores: { [H]: 2 }, customCount: 0, rules: [],
   });
 
   it('accepts a well-formed state', async () => {
@@ -51,8 +52,16 @@ describe('room state validation', () => {
   });
 
   it('cleans player names coming from the network', async () => {
-    const s = validState({ ...(await good()), players: [{ id: 'h', name: '  Bob‮  ', color: 99 }] }, 'ABCDEF');
-    expect(s?.players[0]).toEqual({ id: 'h', name: 'Bob', color: 99 % 10 });
+    const s = validState({ ...(await good()), players: [{ id: H, name: '  Bob‮  ', color: 99 }] }, 'ABCDEF');
+    expect(s?.players[0]).toEqual({ id: H, name: 'Bob', color: 99 % 10 });
+  });
+
+  it('only accepts real player ids (no "host", "__proto__" or "constructor")', async () => {
+    for (const id of ['host', '__proto__', 'constructor', 'h', 'x'.repeat(64)]) {
+      expect(validState({ ...(await good()), players: [{ id, name: 'Eve', color: 0 }] }, 'ABCDEF')).toBeNull();
+      expect(validState({ ...(await good()), hostId: id }, 'ABCDEF')).toBeNull();
+    }
+    expect(validState({ ...(await good()), players: [{ id: H, name: 'A', color: 0 }, { id: 'ABCDEFGHJKLMNPQR', name: 'B', color: 1 }] }, 'ABCDEF')).not.toBeNull();
   });
 });
 

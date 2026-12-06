@@ -6,7 +6,7 @@ import { PACKS, STRINGS } from '../i18n';
 import { MODES, PLAYER_COLORS } from '../game/modes';
 import { MAX_CUSTOM, cleanCard, cleanName } from '../sanitize';
 import { validCard } from '../store';
-import { cryptoRng, randInt } from '../game/random';
+import { cryptoRng, isUid, randInt } from '../game/random';
 import { HOST, MINI_OF, type MiniOptions, applyMini, initMini, validAction, validMiniPub, type Drink, type MiniAction, type MiniPub, type MiniState } from '../game/minigames';
 import { type DhIdentity, type Identity, type PublicJwk, createDh, createIdentity, fingerprint, isPublicJwk, open as openBox, sameKey, seal, sharedKey, sign, verify } from './signing';
 import { type Envelope, type Transport, createTransport } from './transport';
@@ -113,7 +113,7 @@ const MODE_IDS = new Set(MODES.map((m) => m.id));
 /** Strictly validate a state object received from the network. */
 export function validState(v: unknown, code: string): RoomState | null {
   if (!isObj(v) || v.v !== 1 || v.code !== code) return null;
-  if (typeof v.seq !== 'number' || typeof v.hostId !== 'string' || !isPublicJwk(v.hostKey)) return null;
+  if (typeof v.seq !== 'number' || !isUid(v.hostId) || !isPublicJwk(v.hostKey)) return null;
   if (v.phase !== 'lobby' && v.phase !== 'playing') return null;
   if (typeof v.mode !== 'string' || !MODE_IDS.has(v.mode as ModeId)) return null;
   if (v.level !== 1 && v.level !== 2 && v.level !== 3) return null;
@@ -122,7 +122,7 @@ export function validState(v: unknown, code: string): RoomState | null {
   if (!Array.isArray(v.players) || v.players.length > MAX_ROOM_PLAYERS) return null;
   const players: Member[] = [];
   for (const p of v.players) {
-    if (!isObj(p) || typeof p.id !== 'string' || p.id.length > 64) return null;
+    if (!isObj(p) || !isUid(p.id)) return null;
     const name = cleanName(p.name);
     if (!name) return null;
     const color = typeof p.color === 'number' ? Math.abs(Math.floor(p.color)) % PLAYER_COLORS.length : 0;
@@ -354,7 +354,7 @@ export class RoomSession {
     if (this.closed || !isObj(env)) return;
     const { f, b, s } = env as unknown as Record<string, unknown>;
     if (typeof f !== 'string' || typeof b !== 'string' || typeof s !== 'string') return;
-    if (f.length > 64 || b.length > 48000 || s.length > 200 || f === this.me.id) return;
+    if (!isUid(f) || b.length > 48000 || s.length > 200 || f === this.me.id) return;
     if (!this.allow(f)) return;
     let body: Body;
     try {
