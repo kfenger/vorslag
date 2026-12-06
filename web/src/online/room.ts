@@ -724,7 +724,9 @@ export class RoomSession {
   kick(id: string) {
     if (!this.isHost || id === this.me.id) return;
     this.banned.add(id);
-    this.update({ players: this.st.players.filter((p) => p.id !== id) });
+    // also lock the room: otherwise they could come straight back as a "new" player with a fresh
+    // identity. Players already here can still reconnect; the host can unlock it again.
+    this.update({ players: this.st.players.filter((p) => p.id !== id), locked: true });
     void this.post({ t: 'deny', to: id, reason: 'kicked' });
   }
 

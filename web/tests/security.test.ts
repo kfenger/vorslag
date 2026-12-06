@@ -88,3 +88,16 @@ describe('room flood limits', () => {
     room.leave();
   });
 });
+
+describe('kicking', () => {
+  it('locks the room so the kicked player cannot rejoin under a new identity', async () => {
+    const transport = { open: async () => undefined, send: () => undefined, close: () => undefined };
+    const host = { id: '1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b', name: 'H', color: 0 };
+    const room = new RoomSession({ code: 'ABCDEF', me: host, role: 'host', transport });
+    await new Promise<void>((r) => { const off = room.subscribe((s) => { if (s.state) { r(); queueMicrotask(() => off()); } }); });
+    expect(room.current.state?.locked).toBe(false);
+    room.kick('2c5f39cb-3fb2-4e4c-b4a6-fa2ac6b8744c');
+    expect(room.current.state?.locked).toBe(true);
+    room.leave();
+  });
+});
