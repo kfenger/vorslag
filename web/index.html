@@ -33,8 +33,10 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <!-- Cloudflare Web Analytics (anonymous, cookie-free visitor counts; shown in the Cloudflare dashboard) -->
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7a65063cae5e47099b12f141e073af89"}'></script>
+    <!-- Cloudflare Web Analytics (anonymous, cookie-free visitor counts; shown in the Cloudflare dashboard).
+         Pinned to one version with an integrity hash: the browser refuses the file if it was changed.
+         To update: copy the versioned src + integrity Cloudflare uses in its own auto-injected tag. -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" crossorigin="anonymous" data-cf-beacon='{"token": "7a65063cae5e47099b12f141e073af89"}'></script>
   </head>
   <body>
     <noscript>
